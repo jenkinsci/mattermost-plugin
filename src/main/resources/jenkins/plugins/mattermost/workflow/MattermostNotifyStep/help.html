@@ -1,0 +1,14 @@
+<div>
+    Sends the predefined Mattermost notification for the current build, using the same message
+    rendering as the Freestyle post-build step: job and build name, build status, duration and a
+    link to the build. The attachment color follows the build result.<br>
+    Use the advanced settings to override the Mattermost Plugin global configuration to include:
+    <code>endpoint</code>, <code>channel</code>, <code>icon</code> and an additional
+    <code>customMessage</code>.<br>
+    Environment variables in <code>customMessage</code> are expanded; Token Macro is not supported.
+
+    Usage Example:<br>
+    <code>
+        mattermostNotify channel: '#jenkins', customMessage: 'Built on ${NODE_NAME}'
+    </code>
+</div>

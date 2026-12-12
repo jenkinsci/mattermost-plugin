@@ -62,6 +62,17 @@ The post-build action also supports an optional custom message per build result
 precedence over the generic custom message when it is set. Environment variables
 and token macros are expanded in both kinds of messages.
 
+The `mattermostNotify` step sends the predefined notification for the current build, the same
+message the Freestyle post-build step sends: job and build name, build status, duration and a
+link to the build. The attachment color follows the build result.
+
+```
+mattermostNotify channel: '#jenkins', includeTestSummary: true, customMessage: 'Built on ${NODE_NAME}'
+```
+
+`customMessage` is appended on its own line, and environment variables in it are expanded.
+Token Macro is not expanded.
+
 # Jenkins Instructions
 
 Requires Jenkins 2.555.3 or newer running on Java 21 or newer.
