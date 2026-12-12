@@ -252,6 +252,7 @@ public class ActiveNotifier implements FineGrainedNotifier {
   public static class MessageBuilder {
 
     private static final String BACK_TO_NORMAL_STATUS_MESSAGE = ":white_check_mark: Back to normal",
+            STARTED_STATUS_MESSAGE = ":hourglass_flowing_sand: Started",
             STILL_FAILING_STATUS_MESSAGE = ":no_entry_sign: Still Failing",
             SUCCESS_STATUS_MESSAGE = ":white_check_mark: Success",
             FAILURE_STATUS_MESSAGE = ":no_entry_sign: Failure",
@@ -281,6 +282,10 @@ public class ActiveNotifier implements FineGrainedNotifier {
     static String getStatusMessage(AbstractBuild r) {
 
       Result result = r.getResult();
+      if (result == null) {
+        // A build that just started has no result yet.
+        return STARTED_STATUS_MESSAGE;
+      }
       Result previousResult;
       Run lastBuild = r.getProject().getLastBuild();
       Run previousBuild = (lastBuild != null) ? lastBuild.getPreviousBuild() : null;
