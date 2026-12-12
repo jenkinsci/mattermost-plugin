@@ -52,6 +52,14 @@
     </f:advanced>
 <!--      </f:optionalBlock>-->
 
+    <f:advanced title="Mattermost API (optional)">
+        <f:entry title="API URL" help="/plugin/mattermost/help-globalConfig-mattermostApiUrl.html">
+            <f:textbox field="apiUrl" />
+        </f:entry>
+        <f:entry title="API token" help="/plugin/mattermost/help-globalConfig-mattermostApiToken.html">
+            <f:password field="apiToken" />
+        </f:entry>
+    </f:advanced>
 
     <f:validateButton
         title="${%Test Connection}" progress="${%Testing...}"

@@ -433,8 +433,38 @@ public class MattermostNotifier extends Notifier {
     private Secret proxyPassword;
     private boolean trustAllCertificates;
 
+    private String apiUrl;
+    private Secret apiToken;
+
     public DescriptorImpl() {
       load();
+    }
+
+    public String getApiUrl() {
+      return apiUrl;
+    }
+
+    public Secret getApiToken() {
+      return apiToken;
+    }
+
+    @DataBoundSetter
+    public void setApiUrl(String apiUrl) {
+      this.apiUrl = apiUrl;
+    }
+
+    @DataBoundSetter
+    public void setApiToken(String apiToken) {
+      if (apiToken == null) {
+        this.apiToken = null;
+        return;
+      }
+      this.setApiToken(Secret.fromString(apiToken));
+    }
+
+    @DataBoundSetter
+    public void setApiToken(Secret apiToken) {
+      this.apiToken = apiToken;
     }
 
     public boolean isUseCustomProxy() { return useCustomProxy; }
