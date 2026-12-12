@@ -76,3 +76,20 @@ Run SpotBugs:
 Create an HPI file to install in Jenkins (HPI file will be in `target/mattermost.hpi`).
 
     mvn package
+
+## End-to-end tests
+
+The end-to-end tests run real Jenkins jobs against a real Mattermost server.
+[Docker](https://docs.docker.com/get-docker/) must be running; the test starts
+Mattermost 12.2 and Postgres 15 in containers via Testcontainers, provisions a
+team, a channel and an incoming webhook, and then verifies the posts through the
+Mattermost REST API.
+
+They are skipped by default. Enable them explicitly:
+
+```sh
+mvn test -Dtest=MattermostE2ETest -Dmattermost.e2e=true
+```
+
+`MATTERMOST_E2E=true` in the environment works as well. Expect the first run to
+take a few minutes, mostly pulling the Mattermost image.
