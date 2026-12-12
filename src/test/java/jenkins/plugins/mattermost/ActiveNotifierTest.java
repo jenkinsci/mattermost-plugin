@@ -55,7 +55,9 @@ public class ActiveNotifierTest {
     AbstractProject project = mock(AbstractProject.class);
 
     when(build.getResult()).thenReturn(result);
+    // getProject() is used by the current implementation, getParent() by the version in #43.
     when(build.getProject()).thenReturn(project);
+    when(build.getParent()).thenReturn(project);
     when(build.getPreviousSuccessfulBuild()).thenReturn(null);
 
     AbstractBuild previousBuild = null;
