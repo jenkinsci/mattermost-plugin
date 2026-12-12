@@ -44,6 +44,9 @@
         <f:entry title="${%Proxy Password}" help="Enter proxy password">
             <f:password field="proxyPassword" />
         </f:entry>
+        <f:entry title="${%Trust all certificates (insecure)}" help="/plugin/mattermost/help-globalConfig-mattermostTrustAllCertificates.html">
+            <f:checkbox field="trustAllCertificates"/>
+        </f:entry>
     </f:advanced>
 <!--      </f:optionalBlock>-->
 
