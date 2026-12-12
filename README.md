@@ -57,6 +57,11 @@ or personal access token with permission to read users; Jenkins stores it encryp
 it. The base URL is the Mattermost server URL, e.g. `https://mattermost.example.com`, without
 `/api/v4`.
 
+The post-build action also supports an optional custom message per build result
+(success, failure, unstable, aborted and not built). A per-result message takes
+precedence over the generic custom message when it is set. Environment variables
+and token macros are expanded in both kinds of messages.
+
 # Jenkins Instructions
 
 Requires Jenkins 2.555.3 or newer running on Java 21 or newer.

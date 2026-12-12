@@ -50,6 +50,24 @@
             </f:entry>
         </f:optionalBlock>
 
+        <f:section title="Custom message per result">
+            <f:entry title="Custom message for success" field="successMessage" help="/plugin/mattermost/help-projectConfig-mattermostResultMessage.html">
+                <f:textarea />
+            </f:entry>
+            <f:entry title="Custom message for failure" field="failureMessage" help="/plugin/mattermost/help-projectConfig-mattermostResultMessage.html">
+                <f:textarea />
+            </f:entry>
+            <f:entry title="Custom message for unstable" field="unstableMessage" help="/plugin/mattermost/help-projectConfig-mattermostResultMessage.html">
+                <f:textarea />
+            </f:entry>
+            <f:entry title="Custom message for aborted" field="abortedMessage" help="/plugin/mattermost/help-projectConfig-mattermostResultMessage.html">
+                <f:textarea />
+            </f:entry>
+            <f:entry title="Custom message for not built" field="notBuiltMessage" help="/plugin/mattermost/help-projectConfig-mattermostResultMessage.html">
+                <f:textarea />
+            </f:entry>
+        </f:section>
+
         <f:entry field="commitInfoChoice" title="Notification message includes"  description="What commit information to include into notification message">
             <f:select />
         </f:entry>

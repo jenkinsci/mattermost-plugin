@@ -7,6 +7,7 @@ import hudson.Launcher;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
 import hudson.model.BuildListener;
+import hudson.model.Result;
 import hudson.model.listeners.ItemListener;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.BuildStepMonitor;
@@ -61,6 +62,11 @@ public class MattermostNotifier extends Notifier {
   private String customAttachmentMessage;
   private boolean includeCustomMessage;
   private String customMessage;
+  private String successMessage;
+  private String failureMessage;
+  private String unstableMessage;
+  private String abortedMessage;
+  private String notBuiltMessage;
 
   @Override
   public DescriptorImpl getDescriptor() {
@@ -166,6 +172,55 @@ public class MattermostNotifier extends Notifier {
 
   public String getCustomMessage() {
     return customMessage;
+  }
+
+  public String getSuccessMessage() {
+    return successMessage;
+  }
+
+  public String getFailureMessage() {
+    return failureMessage;
+  }
+
+  public String getUnstableMessage() {
+    return unstableMessage;
+  }
+
+  public String getAbortedMessage() {
+    return abortedMessage;
+  }
+
+  public String getNotBuiltMessage() {
+    return notBuiltMessage;
+  }
+
+  /**
+   * Returns the custom message configured for the given build result, or {@code null} when no
+   * per-result message applies. The generic custom message is not considered here.
+   */
+  @CheckForNull
+  public String getCustomMessageForResult(Result result) {
+    if (result == null) {
+      return null;
+    }
+    String message;
+    if (result == Result.SUCCESS) {
+      message = successMessage;
+    } else if (result == Result.FAILURE) {
+      message = failureMessage;
+    } else if (result == Result.UNSTABLE) {
+      message = unstableMessage;
+    } else if (result == Result.ABORTED) {
+      message = abortedMessage;
+    } else if (result == Result.NOT_BUILT) {
+      message = notBuiltMessage;
+    } else {
+      return null;
+    }
+    if (message == null || message.trim().isEmpty()) {
+      return null;
+    }
+    return message;
   }
 
   public void setEndpoint(String endpoint) {
@@ -284,6 +339,31 @@ public class MattermostNotifier extends Notifier {
   public void setCustomMessage(@CheckForNull String customMessage)
   {
     this.customMessage = fixNull(customMessage);
+  }
+
+  @DataBoundSetter
+  public void setSuccessMessage(@CheckForNull String successMessage) {
+    this.successMessage = fixNull(successMessage);
+  }
+
+  @DataBoundSetter
+  public void setFailureMessage(@CheckForNull String failureMessage) {
+    this.failureMessage = fixNull(failureMessage);
+  }
+
+  @DataBoundSetter
+  public void setUnstableMessage(@CheckForNull String unstableMessage) {
+    this.unstableMessage = fixNull(unstableMessage);
+  }
+
+  @DataBoundSetter
+  public void setAbortedMessage(@CheckForNull String abortedMessage) {
+    this.abortedMessage = fixNull(abortedMessage);
+  }
+
+  @DataBoundSetter
+  public void setNotBuiltMessage(@CheckForNull String notBuiltMessage) {
+    this.notBuiltMessage = fixNull(notBuiltMessage);
   }
 
 //  @DataBoundConstructor
