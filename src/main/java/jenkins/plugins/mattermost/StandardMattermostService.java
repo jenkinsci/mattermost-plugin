@@ -51,7 +51,7 @@ public class StandardMattermostService implements MattermostService
 		this.icon = icon;
 	}
 
-	private static JSONObject createPayload(String message, String text, String color, String roomId, String userId, String icon)
+	private static JSONObject createPayload(String message, String text, String color, String roomId, String userId, String icon, String rootId)
 	{
 		JSONObject json = new JSONObject();
 		JSONObject field = new JSONObject();
@@ -75,6 +75,7 @@ public class StandardMattermostService implements MattermostService
 		json.put("attachments", attachments);
 
 		if (!roomId.isEmpty()) json.put("channel", roomId);
+		if (rootId != null && !rootId.isEmpty()) json.put("root_id", rootId);
 		json.put("username", userId);
 		json.put("icon_url", icon);
 		return json;
@@ -131,6 +132,11 @@ public class StandardMattermostService implements MattermostService
 	}
 
 	public boolean publish(String message, String text, String color)
+	{
+		return publish(message, text, color, null);
+	}
+
+	public boolean publish(String message, String text, String color, String rootId)
 	{
 		boolean result = true;
 		for (String userAndRoomId : channelIds)
@@ -195,7 +201,7 @@ public class StandardMattermostService implements MattermostService
 				}
 
 
-				JSONObject json = createPayload(message, text, color, roomId, userId, icon);
+				JSONObject json = createPayload(message, text, color, roomId, userId, icon, rootId);
 				logger.info("Playload: " + json.toString());
 				requestBuilder.setEntity(new StringEntity(json.toString(), ContentType.APPLICATION_JSON));
 				CloseableHttpResponse execute = client.execute(httpHost, requestBuilder.build());

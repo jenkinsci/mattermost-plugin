@@ -10,6 +10,7 @@ import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
 import org.jenkinsci.plugins.workflow.job.WorkflowRun;
 import org.jenkinsci.plugins.workflow.steps.StepConfigTester;
+import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
@@ -32,6 +33,7 @@ public class MattermostSendStepIntegrationTest {
     step1.setIcon("icon");
     step1.setEndpoint("teamDomain");
     step1.setFailOnError(true);
+    step1.setRootId("root-post-id");
 
     MattermostSendStep step2 = new StepConfigTester(jenkinsRule).configRoundTrip(step1);
     jenkinsRule.assertEqualDataBoundBeans(step1, step2);
@@ -93,6 +95,40 @@ public class MattermostSendStepIntegrationTest {
 			String poll = target.messages.poll(10, TimeUnit.SECONDS);
 			Assert.assertNotNull(poll);
 			Assert.assertTrue(poll.contains("test"));
+		}
+	}
+
+	@Test
+	public void testHttpPostWithRootId() throws Exception
+	{
+		WorkflowJob job = jenkinsRule.jenkins.createProject(WorkflowJob.class, "workflow");
+		try (TestListener target = TestListener.create("/hooks/obvious-random-token")) {
+			job.setDefinition(
+					new CpsFlowDefinition(
+							"mattermostSend(message: 'test please ignore', endpoint: 'http://localhost:" + target.port + "/hooks/obvious-random-token', icon: 'icon', channel: '#jenkins', color: 'good', rootId: 'root-post-id');",
+							true));
+
+			jenkinsRule.assertBuildStatusSuccess(job.scheduleBuild2(0).get());
+			String payload = target.messages.poll(10, TimeUnit.SECONDS);
+			Assert.assertNotNull(payload);
+			Assert.assertEquals("root-post-id", new JSONObject(payload).getString("root_id"));
+		}
+	}
+
+	@Test
+	public void testHttpPostWithoutRootIdHasNoRootIdField() throws Exception
+	{
+		WorkflowJob job = jenkinsRule.jenkins.createProject(WorkflowJob.class, "workflow");
+		try (TestListener target = TestListener.create("/hooks/obvious-random-token")) {
+			job.setDefinition(
+					new CpsFlowDefinition(
+							"mattermostSend(message: 'test please ignore', endpoint: 'http://localhost:" + target.port + "/hooks/obvious-random-token', icon: 'icon', channel: '#jenkins', color: 'good');",
+							true));
+
+			jenkinsRule.assertBuildStatusSuccess(job.scheduleBuild2(0).get());
+			String payload = target.messages.poll(10, TimeUnit.SECONDS);
+			Assert.assertNotNull(payload);
+			Assert.assertFalse(new JSONObject(payload).has("root_id"));
 		}
 	}
 

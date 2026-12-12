@@ -17,6 +17,16 @@ It includes [Jenkins Pipeline](https://github.com/jenkinsci/workflow-plugin) sup
 mattermostSend color: 'good', message: 'Message from Jenkins Pipeline', text: 'optional for @here mentions and searchable text'
 ```
 
+To post a message as a reply in an existing thread, pass the id of the root post:
+
+```
+mattermostSend color: 'good', message: 'Build finished', rootId: '8w7k3p4b7j8q9m6d5n2a1c3e'
+```
+
+Threading is sent as the `root_id` field of the incoming webhook payload and
+requires Mattermost 11.8 or newer. Incoming webhooks do not return post ids, so
+the root post id has to be known in advance (for example from a bot post).
+
 # Jenkins Instructions
 
 Requires Jenkins 2.555.3 or newer running on Java 21 or newer.

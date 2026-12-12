@@ -20,6 +20,9 @@
         <f:entry field="endpoint" title="Mattermost endpoint (url + token)">
             <f:textbox />
         </f:entry>
+        <f:entry field="rootId" title="Thread root post id">
+            <f:textbox />
+        </f:entry>
         <f:entry field="failOnError">
             <f:checkbox title="Fail On Error" default="false"/>
         </f:entry>

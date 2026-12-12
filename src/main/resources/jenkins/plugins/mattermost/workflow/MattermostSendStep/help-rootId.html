@@ -1,0 +1,9 @@
+<div>
+    An <b>optional</b> id of an existing post in the channel. When set, the message is posted as a reply
+    in that post's thread.<br>
+    Incoming webhooks do not return the id of the posts they create, so the root post id has to be
+    provided from another source, for example a post created by a bot or by a previous build step that
+    stores it itself.<br>
+    This field requires Mattermost 11.8 or newer; older servers ignore it.<br>
+    <code>mattermostSend message: "Build finished", rootId: "8w7k3p4b7j8q9m6d5n2a1c3e"</code>
+</div>
