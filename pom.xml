@@ -120,6 +120,13 @@
       <groupId>org.jenkins-ci.plugins</groupId>
       <artifactId>token-macro</artifactId>
     </dependency>
+    <dependency> <!-- end-to-end tests, only enabled with -Dmattermost.e2e=true -->
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers</artifactId>
+      <!-- 2.x is needed for Docker engines that no longer accept API versions below 1.40 -->
+      <version>2.0.5</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
 
