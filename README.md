@@ -128,7 +128,7 @@ Mattermost REST API.
 They are skipped by default. Enable them explicitly:
 
 ```sh
-mvn test -Dtest=MattermostE2ETest -Dmattermost.e2e=true
+mvn test -Dtest='*E2ETest' -Dmattermost.e2e=true
 ```
 
 `MATTERMOST_E2E=true` in the environment works as well. Expect the first run to

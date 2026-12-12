@@ -48,6 +48,7 @@ public class MattermostServer implements AutoCloseable {
 
   private String token;
   private JSONObject team;
+  private JSONObject adminUser;
 
   /** The tests only run when explicitly enabled, so the normal build stays fast and Docker-free. */
   public static boolean enabled() {
@@ -89,10 +90,10 @@ public class MattermostServer implements AutoCloseable {
 
   /** Creates the first user (which becomes the system admin), a team and an API token. */
   private void provision() {
-    postJson("/api/v4/users", new JSONObject()
+    adminUser = new JSONObject(postJson("/api/v4/users", new JSONObject()
         .put("email", ADMIN_EMAIL)
         .put("username", ADMIN_USERNAME)
-        .put("password", ADMIN_PASSWORD), false);
+        .put("password", ADMIN_PASSWORD), false).body());
 
     HttpResponse<String> login = postJson("/api/v4/users/login", new JSONObject()
         .put("login_id", ADMIN_USERNAME)
@@ -112,6 +113,16 @@ public class MattermostServer implements AutoCloseable {
 
   public String baseUrl() {
     return "http://" + mattermost.getHost() + ":" + mattermost.getMappedPort(MATTERMOST_PORT);
+  }
+
+  /** The id of the provisioned system admin user. */
+  public String adminUserId() {
+    return adminUser.getString("id");
+  }
+
+  /** The session token of the provisioned system admin user. */
+  public String token() {
+    return token;
   }
 
   /** Creates a uniquely named public channel in the E2E team and returns the channel JSON. */
