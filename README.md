@@ -27,6 +27,36 @@ Threading is sent as the `root_id` field of the incoming webhook payload and
 requires Mattermost 11.8 or newer. Incoming webhooks do not return post ids, so
 the root post id has to be known in advance (for example from a bot post).
 
+# Resolving a Mattermost user id from an email address
+
+Git commit metadata contains email addresses, while the Mattermost API expects user ids. The
+`mattermostUserIdFromEmail` step looks up the user id through the Mattermost REST API:
+
+```groovy
+pipeline {
+    agent any
+    stages {
+        stage('Notify commit author') {
+            steps {
+                script {
+                    def email = sh(script: 'git log -1 --pretty=%ae', returnStdout: true).trim()
+                    def userId = mattermostUserIdFromEmail(email: email)
+                    echo "Last commit author is Mattermost user ${userId}"
+                }
+            }
+        }
+    }
+}
+```
+
+The step fails the build when Mattermost does not know the email address, or when the API is not
+configured. Use the returned id wherever the Mattermost API expects a user id, for example when
+opening a direct message channel. Configure the API URL and an API token in *Manage Jenkins >
+System > Global Mattermost Notifier Settings > Mattermost API (optional)*. The token must be a bot
+or personal access token with permission to read users; Jenkins stores it encrypted and never logs
+it. The base URL is the Mattermost server URL, e.g. `https://mattermost.example.com`, without
+`/api/v4`.
+
 # Jenkins Instructions
 
 Requires Jenkins 2.555.3 or newer running on Java 21 or newer.
@@ -98,7 +128,7 @@ Mattermost REST API.
 They are skipped by default. Enable them explicitly:
 
 ```sh
-mvn test -Dtest=MattermostE2ETest -Dmattermost.e2e=true
+mvn test -Dtest='*E2ETest' -Dmattermost.e2e=true
 ```
 
 `MATTERMOST_E2E=true` in the environment works as well. Expect the first run to
