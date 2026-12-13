@@ -235,18 +235,20 @@ public class ActiveNotifier implements FineGrainedNotifier {
   }
 
   String getExpandedCustomMessage(AbstractBuild build) {
-    String result = "";
-    if (notifier.getIncludeCustomMessage()) {
-      String customMessage = notifier.getCustomMessage();
-      EnvVars envVars = new EnvVars();
-      try {
-        envVars = build.getEnvironment(new LogTaskListener(logger, INFO));
-      } catch (IOException | InterruptedException e) {
-        logger.log(SEVERE, e.getMessage(), e);
-      }
-      result = envVars.expand(customMessage);
+    String customMessage = notifier.getCustomMessageForResult(build.getResult());
+    if (customMessage == null && notifier.getIncludeCustomMessage()) {
+      customMessage = notifier.getCustomMessage();
     }
-    return result;
+    if (customMessage == null) {
+      return "";
+    }
+    EnvVars envVars = new EnvVars();
+    try {
+      envVars = build.getEnvironment(new LogTaskListener(logger, INFO));
+    } catch (IOException | InterruptedException e) {
+      logger.log(SEVERE, e.getMessage(), e);
+    }
+    return tokenExpander.expand(envVars.expand(customMessage), build);
   }
 
   public static class MessageBuilder {
