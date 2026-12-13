@@ -277,11 +277,11 @@ public class ActiveNotifier implements FineGrainedNotifier {
     }
 
     public MessageBuilder appendStatusMessage() {
-      message.append(this.escape(getStatusMessage(build)));
+      message.append(escape(getStatusMessage(build)));
       return this;
     }
 
-    static String getStatusMessage(AbstractBuild r) {
+    public static String getStatusMessage(Run<?, ?> r) {
 
       Result result = r.getResult();
       if (result == null) {
@@ -289,9 +289,9 @@ public class ActiveNotifier implements FineGrainedNotifier {
         return STARTED_STATUS_MESSAGE;
       }
       Result previousResult;
-      Run lastBuild = r.getProject().getLastBuild();
-      Run previousBuild = (lastBuild != null) ? lastBuild.getPreviousBuild() : null;
-      Run previousSuccessfulBuild = r.getPreviousSuccessfulBuild();
+      Run<?, ?> lastBuild = r.getParent().getLastBuild();
+      Run<?, ?> previousBuild = (lastBuild != null) ? lastBuild.getPreviousBuild() : null;
+      Run<?, ?> previousSuccessfulBuild = r.getPreviousSuccessfulBuild();
       boolean buildHasSucceededBefore = previousSuccessfulBuild != null;
 
       /*
@@ -301,7 +301,7 @@ public class ActiveNotifier implements FineGrainedNotifier {
        * should be failure -> success (and therefore back to normal) not aborted ->
        * success.
        */
-      Run lastNonAbortedBuild = previousBuild;
+      Run<?, ?> lastNonAbortedBuild = previousBuild;
       while (lastNonAbortedBuild != null && lastNonAbortedBuild.getResult() == Result.ABORTED) {
         lastNonAbortedBuild = lastNonAbortedBuild.getPreviousBuild();
       }
@@ -348,19 +348,19 @@ public class ActiveNotifier implements FineGrainedNotifier {
     }
 
     public MessageBuilder append(String string) {
-      message.append(this.escape(string));
+      message.append(escape(string));
       return this;
     }
 
     public MessageBuilder append(Object string) {
-      message.append(this.escape(string.toString()));
+      message.append(escape(string.toString()));
       return this;
     }
 
     private MessageBuilder startMessage() {
-      message.append(this.escapeDisplayName(build.getProject().getFullDisplayName()));
+      message.append(escapeDisplayName(build.getProject().getFullDisplayName()));
       message.append(" - ");
-      message.append(this.escapeDisplayName(build.getDisplayName()));
+      message.append(escapeDisplayName(build.getDisplayName()));
       message.append(" ");
       return this;
     }
@@ -448,7 +448,7 @@ public class ActiveNotifier implements FineGrainedNotifier {
       return Util.getTimeSpanString(diff);
     }
 
-    public String escape(String string) {
+    public static String escape(String string) {
       string = string.replace("&", "&amp;");
       string = string.replace("<", "&lt;");
       string = string.replace(">", "&gt;");
@@ -456,7 +456,7 @@ public class ActiveNotifier implements FineGrainedNotifier {
       return string;
     }
 
-    public String escapeDisplayName(String displayName) {
+    public static String escapeDisplayName(String displayName) {
       // escape HTML
       displayName = escape(displayName);
 
