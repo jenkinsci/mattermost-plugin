@@ -431,12 +431,20 @@ public class MattermostNotifier extends Notifier {
     private int proxyPort;
     private String proxyUsername;
     private Secret proxyPassword;
+    private boolean trustAllCertificates;
 
     public DescriptorImpl() {
       load();
     }
 
     public boolean isUseCustomProxy() { return useCustomProxy; }
+
+    public boolean isTrustAllCertificates() { return trustAllCertificates; }
+
+    @DataBoundSetter
+    public void setTrustAllCertificates(boolean trustAllCertificates) {
+      this.trustAllCertificates = trustAllCertificates;
+    }
 
     public String getProxyServer(){
       return proxyServer;

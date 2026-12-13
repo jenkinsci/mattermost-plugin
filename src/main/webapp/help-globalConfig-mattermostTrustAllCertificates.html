@@ -1,0 +1,9 @@
+<div>
+	<p>When enabled, the plugin accepts any TLS certificate presented by the Mattermost endpoint. Both
+	the certificate chain and the hostname verification are disabled.</p>
+	<p>This is insecure: it makes the connection vulnerable to man-in-the-middle attacks. Only enable
+	this for endpoints with a self-signed certificate or a certificate issued by an internal CA that
+	is not in the Java trust store. The preferred solution is to import the CA certificate into the
+	trust store of the Jenkins JVM.</p>
+	<p>This setting is off by default and applies to all Mattermost connections made by Jenkins.</p>
+</div>

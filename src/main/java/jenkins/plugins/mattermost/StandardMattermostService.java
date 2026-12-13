@@ -7,6 +7,7 @@ import org.apache.http.HttpStatus;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.RequestBuilder;
+import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.BasicCredentialsProvider;
@@ -19,6 +20,7 @@ import org.apache.http.ssl.SSLContexts;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import javax.net.ssl.SSLContext;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -26,6 +28,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -150,15 +153,20 @@ public class StandardMattermostService implements MattermostService
 				String userId = "jenkins";
 				url = new URL(this.endpoint);
 				HttpHost httpHost = new HttpHost(url.getHost(), url.getPort(), url.getProtocol());
+				MattermostNotifier.DescriptorImpl serviceDescriptor = getServiceDescriptor();
+				boolean trustAllCertificates = serviceDescriptor != null && serviceDescriptor.isTrustAllCertificates();
 				HttpClientBuilder clientBuilder = HttpClients.custom();
-				clientBuilder.setSSLContext(SSLContexts.createDefault());
+				clientBuilder.setSSLContext(createSslContext(trustAllCertificates));
+				if (trustAllCertificates)
+				{
+					clientBuilder.setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE);
+				}
 				clientBuilder.setRedirectStrategy(new LaxRedirectStrategy());
 				RequestConfig.Builder reqconfigconbuilder = RequestConfig.custom();
 				reqconfigconbuilder.setConnectTimeout(10000);
 				reqconfigconbuilder.setSocketTimeout(10000);
 
 				ProxyConfiguration globalProxy = Jenkins.get().proxy;
-				MattermostNotifier.DescriptorImpl serviceDescriptor = getServiceDescriptor();
 
 				if (serviceDescriptor.isUseCustomProxy()) {
 
@@ -212,13 +220,29 @@ public class StandardMattermostService implements MattermostService
 					logHttpErrorStatus(execute, responseCode, roomIdString, url);
 				} else
 					logger.info("Status " + responseCode + ": to " + roomIdString + "@" + url.getHost() + "/***: " + message + " (" + color + ")");
-			} catch(java.net.URISyntaxException | java.io.IOException e)
+			} catch(java.net.URISyntaxException | java.io.IOException | GeneralSecurityException e)
 			{
 				logger.log(Level.WARNING, "Error posting to Mattermost", e);
 				result = false;
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * Creates the SSL context used to talk to Mattermost. When {@code trustAll} is set, any
+	 * certificate (including self-signed ones) is accepted. Hostname verification is not part of
+	 * the SSL context; the caller has to disable it separately.
+	 */
+	static SSLContext createSslContext(boolean trustAll) throws GeneralSecurityException
+	{
+		if (!trustAll)
+		{
+			return SSLContexts.createDefault();
+		}
+		return SSLContexts.custom()
+				.loadTrustMaterial(null, (chain, authType) -> true)
+				.build();
 	}
 
 	private void logHttpErrorStatus(CloseableHttpResponse execute, int responseCode, String roomIdString, URL hosturl) throws IOException
