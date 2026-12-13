@@ -29,6 +29,7 @@ public class MattermostSendStep extends Step
   private String channel;
   private String endpoint;
   private String icon;
+  private String rootId;
   private boolean failOnError;
 
   @NonNull
@@ -88,6 +89,15 @@ public class MattermostSendStep extends Step
   @DataBoundSetter
   public void setFailOnError(boolean failOnError) {
     this.failOnError = failOnError;
+  }
+
+  public String getRootId() {
+    return rootId;
+  }
+
+  @DataBoundSetter
+  public void setRootId(String rootId) {
+    this.rootId = Util.fixEmpty(rootId);
   }
 
   @DataBoundConstructor
@@ -189,7 +199,7 @@ public class MattermostSendStep extends Step
               step.endpoint == null, step.icon == null, step.channel == null, step.color == null);
 
 		  MattermostService mattermostService = getMattermostService(team, channel, icon);
-		  boolean publishSuccess = mattermostService.publish(step.message, text, color);
+		  boolean publishSuccess = mattermostService.publish(step.message, text, color, step.rootId);
 		  if (!publishSuccess && step.failOnError)
 		  {
 			  throw new AbortException("Mattermost notification failed. See Jenkins logs for details.");

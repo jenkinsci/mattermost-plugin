@@ -28,4 +28,4 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Run Mattermost end-to-end tests
-        run: mvn -B -ntp -Dtest=MattermostE2ETest -DfailIfNoTests=false -Dmattermost.e2e=true test
+        run: mvn -B -ntp -Dtest='*E2ETest' -DfailIfNoTests=false -Dmattermost.e2e=true test

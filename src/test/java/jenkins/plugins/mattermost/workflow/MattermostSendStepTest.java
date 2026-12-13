@@ -14,6 +14,7 @@ import org.mockito.MockedStatic;
 
 import java.io.PrintStream;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.*;
@@ -51,7 +52,7 @@ public class MattermostSendStepTest {
     step = new MattermostSendStep("message");
     execution = spy(new MattermostSendStep.MattermostSendStepExecution(context, step));
     doReturn(service).when(execution).getMattermostService(anyString(), anyString(), anyString());
-    when(service.publish(anyString(), anyString(), anyString())).thenReturn(true);
+    when(service.publish(anyString(), anyString(), anyString(), any())).thenReturn(true);
   }
 
   @After
@@ -70,7 +71,7 @@ public class MattermostSendStepTest {
     execution.run();
 
     verify(execution).getMattermostService("endpoint", "channel", "icon");
-    verify(service).publish("message", "", "good");
+    verify(service).publish("message", "", "good", null);
     assertFalse(step.isFailOnError());
   }
 
@@ -79,7 +80,7 @@ public class MattermostSendStepTest {
     execution.run();
 
     verify(execution).getMattermostService("globalEndpoint", "globalChannel", "globalIcon");
-    verify(service).publish("message", "", "");
+    verify(service).publish("message", "", "", null);
     assertNull(step.getEndpoint());
     assertNull(step.getIcon());
     assertNull(step.getChannel());
@@ -95,8 +96,18 @@ public class MattermostSendStepTest {
 
     execution.run();
 
-    verify(service).publish("message", "", "");
+    verify(service).publish("message", "", "", null);
     assertNull(step.getColor());
+  }
+
+  @Test
+  public void testRootId() throws Exception {
+    step.setRootId("root-post-id");
+
+    execution.run();
+
+    verify(service).publish("message", "", "", "root-post-id");
+    assertEquals("root-post-id", step.getRootId());
   }
 
   @Test
@@ -106,7 +117,7 @@ public class MattermostSendStepTest {
 
     execution.run();
 
-    verify(service).publish("message", "@foo @bar", "");
+    verify(service).publish("message", "@foo @bar", "", null);
   }
 
   @Test
